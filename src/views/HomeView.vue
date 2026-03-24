@@ -11,6 +11,12 @@
     </section>
 
     <section class="home-view__top-grid">
+      <UsersOverview
+        :users="users"
+        :selected-user="selectedUser"
+        @select="selectUser"
+      />
+
       <UserSelector
         :users="users"
         :selected-user="selectedUser"
@@ -36,11 +42,12 @@
 
 <script setup>
 import { computed, onMounted, ref } from 'vue'
+import { getMovies } from '../services/movie.service'
+import { useUsers } from '../composables/useUsers'
 import MovieList from '../components/MovieList.vue'
 import UserSelector from '../components/UserSelector.vue'
 import UserHistory from '../components/UserHistory.vue'
-import { getMovies } from '../services/movie.service'
-import { useUsers } from '../composables/useUsers'
+import UsersOverview from '../components/UsersOverview.vue'
 
 const movies = ref([])
 const loading = ref(false)
@@ -128,7 +135,7 @@ onMounted(() => {
     max-width: 1100px;
     margin: 0 auto 24px;
     display: grid;
-    grid-template-columns: 360px 1fr;
+    grid-template-columns: 280px 1fr 1fr;
     gap: 20px;
     align-items: start;
   }
