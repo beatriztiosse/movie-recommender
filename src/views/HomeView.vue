@@ -30,6 +30,18 @@
       />
     </section>
 
+    <section class="home-view__training-grid">
+      <TrainingPanel
+        :selected-user="selectedUser"
+        :progress="trainingProgress"
+        :status="trainingStatus"
+        :is-training="isTraining"
+        @train="handleTrain"
+      />
+
+      <TrainingLogs :logs="trainingLogs" />
+    </section>
+
     <MovieList
       :movies="movies"
       :loading="loading"
@@ -42,16 +54,23 @@
 
 <script setup>
 import { computed, onMounted, ref } from 'vue'
-import { getMovies } from '../services/movie.service'
-import { useUsers } from '../composables/useUsers'
 import MovieList from '../components/MovieList.vue'
 import UserSelector from '../components/UserSelector.vue'
 import UserHistory from '../components/UserHistory.vue'
 import UsersOverview from '../components/UsersOverview.vue'
+import TrainingPanel from '../components/TrainingPanel.vue'
+import TrainingLogs from '../components/TrainingLogs.vue'
+import { getMovies } from '../services/movie.service'
+import { useUsers } from '../composables/useUsers'
 
 const movies = ref([])
 const loading = ref(false)
 const error = ref('')
+
+const trainingStatus = ref('idle')
+const trainingProgress = ref(0)
+const isTraining = ref(false)
+const trainingLogs = ref([])
 
 const {
   users,
@@ -69,6 +88,46 @@ const selectedUserMovies = computed(() => {
     selectedUser.value.watchedMovies.includes(movie.id)
   )
 })
+
+function handleTrain() {
+  if (!selectedUser.value || selectedUser.value.watchedMovies.length === 0) {
+    return
+  }
+
+  trainingStatus.value = 'training'
+  trainingProgress.value = 0
+  isTraining.value = true
+  trainingLogs.value = [
+    `Starting training for ${selectedUser.value.name}...`,
+    `Watched movies found: ${selectedUser.value.watchedMovies.length}`
+  ]
+
+  const steps = [20, 45, 70, 100]
+  let index = 0
+
+  const interval = setInterval(() => {
+    trainingProgress.value = steps[index]
+
+    if (steps[index] < 100) {
+      trainingLogs.value = [
+        ...trainingLogs.value,
+        `Training progress updated to ${steps[index]}%`
+      ]
+    }
+
+    if (steps[index] === 100) {
+      clearInterval(interval)
+      trainingStatus.value = 'trained'
+      isTraining.value = false
+      trainingLogs.value = [
+        ...trainingLogs.value,
+        'Training completed successfully.'
+      ]
+    }
+
+    index += 1
+  }, 500)
+}
 
 async function loadMovies() {
   try {
@@ -139,6 +198,15 @@ onMounted(() => {
     gap: 20px;
     align-items: start;
   }
+
+  &__training-grid {
+    max-width: 1100px;
+    margin: 0 auto 24px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    align-items: start;
+  }
 }
 
 :deep(.movie-list) {
@@ -147,8 +215,11 @@ onMounted(() => {
 }
 
 @media (max-width: 960px) {
-  .home-view__top-grid {
-    grid-template-columns: 1fr;
+  .home-view {
+    &__top-grid,
+    &__training-grid {
+      grid-template-columns: 1fr;
+    }
   }
 }
 </style>
