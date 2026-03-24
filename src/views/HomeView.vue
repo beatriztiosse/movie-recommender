@@ -28,6 +28,8 @@
       :movies="movies"
       :loading="loading"
       :error="error"
+      :selected-user="selectedUser"
+      @add-movie="addMovie"
     />
   </main>
 </template>
@@ -49,6 +51,7 @@ const {
   selectedUser,
   loadUsers,
   selectUser,
+  addMovie,
   removeMovie
 } = useUsers()
 

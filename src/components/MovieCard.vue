@@ -27,16 +27,46 @@
       <p class="movie-card__overview">
         {{ movie.overview }}
       </p>
+
+      <div class="movie-card__actions">
+        <button
+          class="movie-card__button"
+          type="button"
+          :disabled="!selectedUser || isWatched"
+          @click="$emit('add', movie.id)"
+        >
+          {{ buttonLabel }}
+        </button>
+      </div>
     </div>
   </article>
 </template>
 
 <script setup>
-defineProps({
+import { computed } from 'vue'
+
+const props = defineProps({
   movie: {
     type: Object,
     required: true
+  },
+  selectedUser: {
+    type: Object,
+    default: null
   }
+})
+
+defineEmits(['add'])
+
+const isWatched = computed(() => {
+  if (!props.selectedUser) return false
+  return props.selectedUser.watchedMovies.includes(props.movie.id)
+})
+
+const buttonLabel = computed(() => {
+  if (!props.selectedUser) return 'Select a user first'
+  if (isWatched.value) return 'Already added'
+  return 'Add to watched'
 })
 </script>
 
@@ -102,6 +132,47 @@ defineProps({
     -webkit-line-clamp: 4;
     -webkit-box-orient: vertical;
     overflow: hidden;
+  }
+
+  &__actions {
+    margin-top: 8px;
+  }
+
+  &__button {
+    border: 0;
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    cursor: pointer;
+    background: #111827;
+    color: white;
+    transition: 0.2s ease;
+
+    &:hover:not(:disabled) {
+      filter: brightness(1.08);
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      background: #e5e7eb;
+      color: #6b7280;
+    }
+  }
+}
+
+@media (max-width: 640px) {
+  .movie-card {
+    grid-template-columns: 1fr;
+
+    &__poster {
+      width: 100%;
+      height: 280px;
+    }
+
+    &__header {
+      flex-direction: column;
+    }
   }
 }
 </style>
