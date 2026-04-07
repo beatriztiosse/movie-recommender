@@ -4,19 +4,10 @@
       <div>
         <span class="home-view__eyebrow">Movie recommender system</span>
         <h1>Movie recommendation system with TensorFlow</h1>
-        <p>
-          At this stage, we load the movie catalog and manage user watch history.
-        </p>
       </div>
     </section>
 
     <section class="home-view__top-grid">
-      <UsersOverview
-        :users="users"
-        :selected-user="selectedUser"
-        @select="selectUser"
-      />
-
       <UserSelector
         :users="users"
         :selected-user="selectedUser"
@@ -36,16 +27,16 @@
         :progress="trainingProgress"
         :status="trainingStatus"
         :is-training="isTraining"
-        @train="handleTrain"
+        @train="onTrain"
       />
 
       <TrainingLogs :logs="trainingLogs" />
     </section>
 
     <MovieList
-      :movies="movies"
-      :loading="loading"
-      :error="error"
+      :movies="displayedMovies"
+      :loading="displayedLoading"
+      :error="displayedError"
       :selected-user="selectedUser"
       @add-movie="addMovie"
     />
@@ -53,24 +44,19 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import MovieList from '../components/MovieList.vue'
 import UserSelector from '../components/UserSelector.vue'
 import UserHistory from '../components/UserHistory.vue'
-import UsersOverview from '../components/UsersOverview.vue'
 import TrainingPanel from '../components/TrainingPanel.vue'
 import TrainingLogs from '../components/TrainingLogs.vue'
-import { getMovies } from '../services/movie.service'
 import { useUsers } from '../composables/useUsers'
+import { useMovies } from '../composables/useMovies'
+import { useTrainingModel } from '../composables/useTrainingModel'
+import { buildMovieVectors, makeTrainingContext } from '../services/training-encoder.service'
+import { recommendMovies } from '../services/recommendation.service'
 
-const movies = ref([])
-const loading = ref(false)
-const error = ref('')
-
-const trainingStatus = ref('idle')
-const trainingProgress = ref(0)
-const isTraining = ref(false)
-const trainingLogs = ref([])
+const { movies, loading, error, loadMovies } = useMovies()
 
 const {
   users,
@@ -81,6 +67,19 @@ const {
   removeMovie
 } = useUsers()
 
+const {
+  model,
+  trainingStatus,
+  trainingProgress,
+  isTraining,
+  trainingLogs,
+  handleTrain
+} = useTrainingModel()
+
+const recommendations = ref([])
+const recommendationsLoading = ref(false)
+const recommendationsError = ref(null)
+
 const selectedUserMovies = computed(() => {
   if (!selectedUser.value) return []
 
@@ -89,62 +88,76 @@ const selectedUserMovies = computed(() => {
   )
 })
 
-function handleTrain() {
-  if (!selectedUser.value || selectedUser.value.watchedMovies.length === 0) {
-    return
+const displayedMovies = computed(() => {
+  if (!selectedUser.value) return movies.value
+  return recommendations.value
+})
+
+const displayedLoading = computed(() => {
+  if (!selectedUser.value) return loading.value
+  return recommendationsLoading.value
+})
+
+const displayedError = computed(() => {
+  if (!selectedUser.value) return error.value
+  return recommendationsError.value
+})
+
+const trainingContext = computed(() => {
+  if (!users.value.length || !movies.value.length) {
+    return null
   }
 
-  trainingStatus.value = 'training'
-  trainingProgress.value = 0
-  isTraining.value = true
-  trainingLogs.value = [
-    `Starting training for ${selectedUser.value.name}...`,
-    `Watched movies found: ${selectedUser.value.watchedMovies.length}`
-  ]
+  const context = makeTrainingContext(users.value, movies.value)
+  context.movieVectors = buildMovieVectors(movies.value, context)
 
-  const steps = [20, 45, 70, 100]
-  let index = 0
+  return context
+})
 
-  const interval = setInterval(() => {
-    trainingProgress.value = steps[index]
-
-    if (steps[index] < 100) {
-      trainingLogs.value = [
-        ...trainingLogs.value,
-        `Training progress updated to ${steps[index]}%`
-      ]
-    }
-
-    if (steps[index] === 100) {
-      clearInterval(interval)
-      trainingStatus.value = 'trained'
-      isTraining.value = false
-      trainingLogs.value = [
-        ...trainingLogs.value,
-        'Training completed successfully.'
-      ]
-    }
-
-    index += 1
-  }, 500)
+async function onTrain() {
+  await handleTrain(trainingContext.value)
 }
 
-async function loadMovies() {
+async function generateRecommendations(user) {
   try {
-    loading.value = true
-    error.value = ''
-    movies.value = await getMovies()
+    recommendationsLoading.value = true
+    recommendationsError.value = null
+
+    const result = recommendMovies({
+      user,
+      model: model.value,
+      context: trainingContext.value,
+      movies: movies.value,
+    })
+
+    recommendations.value = result
   } catch (err) {
-    error.value = 'Could not load the movie dataset.'
     console.error(err)
+    recommendationsError.value = 'Failed to generate recommendations'
+    recommendations.value = []
   } finally {
-    loading.value = false
+    recommendationsLoading.value = false
   }
 }
 
-onMounted(() => {
-  loadMovies()
-  loadUsers()
+watch(
+  [selectedUser, model],
+  async ([newUser, newModel]) => {
+    if (!newUser || !newModel) {
+      recommendations.value = []
+      recommendationsError.value = null
+      return
+    }
+
+    await generateRecommendations(newUser)
+  },
+  { immediate: true }
+)
+
+onMounted(async () => {
+  await loadMovies()
+  await loadUsers()
+  await onTrain()
 })
 </script>
 
@@ -194,7 +207,7 @@ onMounted(() => {
     max-width: 1100px;
     margin: 0 auto 24px;
     display: grid;
-    grid-template-columns: 280px 1fr 1fr;
+    grid-template-columns: 280px 1fr;
     gap: 20px;
     align-items: start;
   }

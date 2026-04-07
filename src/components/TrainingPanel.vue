@@ -44,7 +44,7 @@
       <button
         class="training-panel__button"
         type="button"
-        :disabled="!canTrain || isTraining"
+        :disabled="isTraining"
         @click="$emit('train')"
       >
         {{ buttonLabel }}
@@ -96,8 +96,6 @@ const statusVariant = computed(() => {
 })
 
 const buttonLabel = computed(() => {
-  if (!props.selectedUser) return 'Select a user first'
-  if (props.selectedUser.watchedMovies.length === 0) return 'User has no watched movies'
   if (props.isTraining) return 'Training model...'
   return 'Train model'
 })

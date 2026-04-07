@@ -129,7 +129,10 @@ defineProps({
 
   &__list {
     display: grid;
-    gap: 14px;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    overflow-y: auto;
+    max-height: 300px;
   }
 
   &__card {
@@ -191,6 +194,14 @@ defineProps({
     padding: 8px 12px;
     font-weight: 700;
     cursor: pointer;
+  }
+}
+
+@media (max-width: 768px) {
+  .user-history {
+    &__list {
+      grid-template-columns: 1fr;
+    }
   }
 }
 

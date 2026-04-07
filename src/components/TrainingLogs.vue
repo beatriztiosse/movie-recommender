@@ -11,7 +11,11 @@
       No training logs yet.
     </div>
 
-    <ul v-else class="training-logs__list">
+    <ul
+      v-else
+      ref="logsList"
+      class="training-logs__list"
+    >
       <li
         v-for="(log, index) in logs"
         :key="index"
@@ -24,12 +28,27 @@
 </template>
 
 <script setup>
-defineProps({
+import { ref, watch, nextTick } from 'vue'
+
+const props = defineProps({
   logs: {
     type: Array,
     default: () => []
   }
 })
+
+const logsList = ref(null)
+
+watch(
+  () => props.logs.length,
+  async () => {
+    await nextTick()
+
+    if (logsList.value) {
+      logsList.value.scrollTop = logsList.value.scrollHeight
+    }
+  }
+)
 </script>
 
 <style scoped lang="scss">
@@ -75,6 +94,8 @@ defineProps({
     margin: 0;
     display: grid;
     gap: 10px;
+    overflow-y: auto;
+    max-height: 200px;
   }
 
   &__item {

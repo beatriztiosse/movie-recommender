@@ -1,17 +1,182 @@
 [
   {
     "id": 1,
-    "name": "User 1",
-    "watchedMovies": [1, 2, 3, 10]
+    "name": "Ana Silva",
+    "age": 19,
+    "watchedMovies": [3, 8, 14, 27]
   },
   {
     "id": 2,
-    "name": "User 2",
-    "watchedMovies": [5, 8, 20]
+    "name": "Bruno Souza",
+    "age": 22,
+    "watchedMovies": [5, 11, 19, 26, 34]
   },
   {
     "id": 3,
-    "name": "User 3",
+    "name": "Camila Oliveira",
+    "age": 25,
+    "watchedMovies": [2, 9, 17]
+  },
+  {
+    "id": 4,
+    "name": "Daniel Pereira",
+    "age": 28,
+    "watchedMovies": [1, 7, 13, 21, 30, 42]
+  },
+  {
+    "id": 5,
+    "name": "Eduarda Costa",
+    "age": 31,
+    "watchedMovies": [4, 12, 18, 25]
+  },
+  {
+    "id": 6,
+    "name": "Felipe Martins",
+    "age": 34,
+    "watchedMovies": [6, 15, 24, 33, 41]
+  },
+  {
+    "id": 7,
+    "name": "Gabriela Almeida",
+    "age": 27,
+    "watchedMovies": [10, 16, 22]
+  },
+  {
+    "id": 8,
+    "name": "Henrique Gomes",
+    "age": 40,
+    "watchedMovies": [20, 28, 36, 44, 52]
+  },
+  {
+    "id": 9,
+    "name": "Isabela Fernandes",
+    "age": 23,
+    "watchedMovies": [5, 14, 23, 31]
+  },
+  {
+    "id": 10,
+    "name": "João Ribeiro",
+    "age": 36,
+    "watchedMovies": [8, 18, 29, 37, 45]
+  },
+  {
+    "id": 11,
+    "name": "Karen Rocha",
+    "age": 29,
+    "watchedMovies": [2, 11, 20, 32]
+  },
+  {
+    "id": 12,
+    "name": "Leonardo Mendes",
+    "age": 45,
+    "watchedMovies": [7, 19, 27, 39, 48, 56]
+  },
+  {
+    "id": 13,
+    "name": "Mariana Lopes",
+    "age": 21,
+    "watchedMovies": [1, 9, 15]
+  },
+  {
+    "id": 14,
+    "name": "Nathan Barbosa",
+    "age": 33,
+    "watchedMovies": [12, 24, 35, 47]
+  },
+  {
+    "id": 15,
+    "name": "Olívia Castro",
+    "age": 26,
+    "watchedMovies": [6, 17, 28, 40]
+  },
+  {
+    "id": 16,
+    "name": "Paulo Henrique",
+    "age": 38,
+    "watchedMovies": [3, 13, 22, 34, 49]
+  },
+  {
+    "id": 17,
+    "name": "Queila Santos",
+    "age": 24,
+    "watchedMovies": [4, 16, 26]
+  },
+  {
+    "id": 18,
+    "name": "Rafael Teixeira",
+    "age": 42,
+    "watchedMovies": [10, 21, 31, 43, 54]
+  },
+  {
+    "id": 19,
+    "name": "Sabrina Moreira",
+    "age": 30,
+    "watchedMovies": [14, 25, 38]
+  },
+  {
+    "id": 20,
+    "name": "Tiago Nunes",
+    "age": 47,
+    "watchedMovies": [18, 29, 41, 53, 60]
+  },
+  {
+    "id": 21,
+    "name": "Ursula Freitas",
+    "age": 20,
     "watchedMovies": []
+  },
+  {
+    "id": 22,
+    "name": "Vinícius Araujo",
+    "age": 32,
+    "watchedMovies": [7, 23, 36, 50]
+  },
+  {
+    "id": 23,
+    "name": "Wesley Lima",
+    "age": 39,
+    "watchedMovies": []
+  },
+  {
+    "id": 24,
+    "name": "Yasmin Cardoso",
+    "age": 27,
+    "watchedMovies": [5, 18, 30, 46]
+  },
+  {
+    "id": 25,
+    "name": "Zeca Duarte",
+    "age": 50,
+    "watchedMovies": [11, 27, 44, 58, 63]
+  },
+  {
+    "id": 26,
+    "name": "Aline Moraes",
+    "age": 22,
+    "watchedMovies": []
+  },
+  {
+    "id": 27,
+    "name": "Caio Fonseca",
+    "age": 35,
+    "watchedMovies": [9, 20, 33, 47, 61]
+  },
+  {
+    "id": 28,
+    "name": "Débora Pires",
+    "age": 41,
+    "watchedMovies": [15, 28, 40, 55]
+  },
+  {
+    "id": 29,
+    "name": "Erick Batista",
+    "age": 24,
+    "watchedMovies": []
+  },
+  {
+    "id": 30,
+    "name": "Fernanda Melo",
+    "age": 29,
+    "watchedMovies": [6, 19, 32, 45, 59]
   }
 ]
